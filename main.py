@@ -199,7 +199,7 @@ if __name__ == "__main__":
         HAS_GRADIENT
     )
 
-    # I NEEDED SOME "GLOBAL" VARIABLES (i never directly called them inside a function like you told me not to in a previous assignment) (This was done before the json stuff)
+    # I NEEDED SOME "GLOBAL" VARIABLES (i never directly called them inside a function like you told me not to in a previous assignment)
     bound1 = [None, None]
     initialbounds = BOUNDS
 
