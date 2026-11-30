@@ -50,13 +50,9 @@ class NewtonFractal():
             if(self.has_gradient):
                 grad_iters = self.updateGradient(grad_iters, outVal, i)
         return outVal, grad_iters
-    def fixed_point(self, x: np.array) -> np.array: # Fixed-Point root-finding algorithm
+    def voronoi(self, x: np.array) -> np.array: # Yes this does basically nothing lol, the Voronoi pattern works by just choosing the closest point, so no algorithm is really needed.
         grad_iters = np.full(x.shape, -1, dtype=int)
-        outVal = x
-        for i in range(self.iterations):
-            outVal = self.equation(outVal)
-            if(self.has_gradient):
-                grad_iters = self.updateGradient(grad_iters, outVal, i)
+        grad_iters = self.updateGradient(grad_iters, x, i)
         return x, grad_iters
     def secant(self, x: np.array) -> np.array: # Secant root-finding algorithm
         grad_iters = np.full(x.shape, -1, dtype=int)
@@ -87,8 +83,8 @@ class NewtonFractal():
         grad_iters = None
         if self.algorithm == 'newton':
             plane, grad_iters = self.newton(plane)
-        if self.algorithm == 'fixed_point':
-            plane, grad_iters = self.fixed_point(plane)
+        if self.algorithm == 'voronoi':
+            plane, grad_iters = self.voronoi(plane)
         if self.algorithm == 'secant':
             plane, grad_iters = self.secant(plane)
         colorArr = self.rootToColor(plane)
@@ -170,7 +166,7 @@ def toggleGrad(event, newton):
     newton.render(ax, fig)
 
 if __name__ == "__main__":
-    RESOLUTION = 300
+    RESOLUTION = 1000
     ITERATIONS = 50
     ROOTS = np.zeros(0, dtype=complex)
     for i in range(6):
@@ -199,9 +195,9 @@ if __name__ == "__main__":
         HAS_GRADIENT
     )
 
-    # I NEEDED SOME "GLOBAL" VARIABLES (i never directly called them inside a function like you told me not to in a previous assignment)
-    bound1 = [None, None]
-    initialbounds = BOUNDS
+    # I NEEDED SOME "GLOBAL" VARIABLES (i never directly called them inside a function like you told me not to in a previous assignment) (This was done before the json stuff)
+    bound1 = [None, None] # stores the first point for bounds
+    initialbounds = BOUNDS # used for resetting zoom
 
     # MATPLOTLIB STUFF
     fig, ax = plt.subplots()
@@ -223,13 +219,13 @@ if __name__ == "__main__":
     out = Button(ax_out, 'Zoom Out')
     newton_button = Button(ax_newton, 'Newton')
     secant_button = Button(ax_secant, 'Secant')
-    fixed_button = Button(ax_fixed, 'Fixed')
+    voronoi_button = Button(ax_fixed, 'Voronoi')
     gradient_button = Button(ax_grad, 'Gradient Toggle')
 
     reset.on_clicked(lambda event: resetZoom(event, newton, initialbounds))
     out.on_clicked(lambda event: zoomOut(event, newton))
     newton_button.on_clicked(lambda event: changeAlg(event, newton, 'newton'))
-    fixed_button.on_clicked(lambda event: changeAlg(event, newton, 'fixed_point'))
+    voronoi_button.on_clicked(lambda event: changeAlg(event, newton, 'voronoi'))
     secant_button.on_clicked(lambda event: changeAlg(event, newton, 'secant'))
     gradient_button.on_clicked(lambda event: toggleGrad(event, newton))
 
