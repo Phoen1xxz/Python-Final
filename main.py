@@ -56,8 +56,11 @@ class NewtonFractal():
         return x, grad_iters
     def secant(self, x: np.array) -> np.array: # Secant root-finding algorithm
         grad_iters = np.full(x.shape, -1, dtype=int)
-        x_old = x - .1
+        temp = np.copy(x)
         for i in range(self.iterations):
+            x_old = np.copy(temp)
+            if i == 0:
+                x_old -= .1
             x -= self.equation(x) * (x - x_old) / (self.equation(x) - self.equation(x_old))
             if(self.has_gradient):
                 grad_iters = self.updateGradient(grad_iters, x, i)
@@ -166,7 +169,7 @@ def toggleGrad(event, newton):
     newton.render(ax, fig)
 
 if __name__ == "__main__":
-    RESOLUTION = 1000
+    RESOLUTION = 500
     ITERATIONS = 50
     ROOTS = np.zeros(0, dtype=complex)
     for i in range(6):
